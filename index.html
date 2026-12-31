@@ -14,7 +14,7 @@
 body{font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;background:#F7F7F8;color:#1A1A1A;line-height:1.9;-webkit-font-smoothing:antialiased}
 .wrap{max-width:560px;margin:0 auto;padding:0 16px 60px}
 .hero{padding:40px 0 6px;text-align:center}
-.logo{font-size:2.4rem}
+.logo{margin-bottom:2px}
 .spot{font-size:.6rem;letter-spacing:.35em;color:#FF2442;font-family:Courier New,monospace;margin-top:8px}
 h1{font-size:1.9rem;font-weight:900;margin:6px 0 0;color:#1A1A1A}
 h1 b{color:#FF2442}
@@ -46,14 +46,20 @@ textarea:focus{border-color:#FF2442}
 <body>
 <div class="wrap">
  <header class="hero">
-  <div class="logo">🔗</div>
+  <svg class="logo" viewBox="0 0 48 48" width="64" height="64" aria-hidden="true">
+  <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF2442"/><stop offset="1" stop-color="#FF6057"/></linearGradient></defs>
+  <g fill="none" stroke="url(#lg)" stroke-width="4.5">
+    <circle cx="18.5" cy="24" r="9.5"/>
+    <circle cx="29.5" cy="24" r="9.5"/>
+  </g>
+</svg>
   <div class="spot">XHS PASSCODE → LINK</div>
   <h1>xhsdl<b>.</b> 口令提链接</h1>
   <div class="sub">粘贴整段口令 → 只留网址 → 复制或打开</div>
  </header>
 
  <div class="card">
-  <textarea id="ta" placeholder="把小红书口令整段粘进来，比如：&#10;2026的最后一天跟我一起动起来吧🫵💪😜 Sometimes I'... https://xhslink.com/o/GiuNe1ayBN 先复制这段，再进【小红书】就能浏览笔记。"></textarea>
+  <textarea id="ta" placeholder=""></textarea>
   <div class="detect none" id="detect">等你的口令……</div>
  </div>
 
@@ -68,7 +74,7 @@ textarea:focus{border-color:#FF2442}
    <div class="rl" style="margin-top:8px">MORE LINKS · 还有别的链接</div>
    <div id="moreList"></div>
   </div>
-  <p class="hint">复制后可以：贴到浏览器地址栏直接打开笔记 · 发给朋友 · 存到备忘录。<br>口令里的其他文字全部忽略，只留干净的网址。</p>
+  
  </div>
 
  <div class="foot">
