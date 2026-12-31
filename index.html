@@ -27,7 +27,7 @@ textarea:focus{border-color:#FF2442}
 .result{display:none;background:#FFF;border-radius:18px;padding:16px;margin-top:14px;box-shadow:0 2px 14px rgba(0,0,0,.05)}
 .result.on{display:block}
 .rl{font-size:.6rem;color:#8E8E93;letter-spacing:.15em;font-family:Courier New,monospace}
-.link{font-size:.84rem;font-weight:800;color:#FF2442;word-break:break-all;line-height:1.9;margin-top:6px;background:#FFF5F5;border-radius:10px;padding:10px 12px;font-family:Courier New,monospace}
+.link{font-size:.84rem;font-weight:800;color:#FF2442;word-break:break-all;line-height:1.9;margin-top:6px;background:#FFF5F5;border-radius:10px;padding:10px 12px;font-family:Courier New,monospace;user-select:all;-webkit-user-select:all;cursor:text}
 .btns{display:flex;gap:9px;margin-top:12px}
 .btns button,.btns a{flex:1;text-align:center;border:none;font-family:inherit;font-size:.78rem;font-weight:800;border-radius:99px;padding:13px 4px;cursor:pointer;text-decoration:none}
 .c{background:#FF2442;color:#FFF}
@@ -81,6 +81,23 @@ textarea:focus{border-color:#FF2442}
   <p>xhsdl. 极简口令清洗器 · 纯本地处理 · 不上传任何内容</p>
  </div>
 </div>
+<div id="sheet" onclick="if(event.target===this)closeSheet()">
+ <div class="sbox">
+  <div class="st">手动复制</div>
+  <div class="sd">点击下方链接全选 → 点「拷贝」</div>
+  <div class="slink" id="sheetLink"></div>
+  <button class="sbtn" onclick="closeSheet()">好，我知道了</button>
+ </div>
+</div>
+<style>
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:98;display:none;align-items:flex-end;justify-content:center}
+#sheet.on{display:flex}
+.sbox{background:#FFF;border-radius:20px 20px 0 0;width:100%;max-width:560px;padding:18px 18px calc(20px + env(safe-area-inset-bottom))}
+.st{font-size:.86rem;font-weight:900}
+.sd{font-size:.66rem;color:#8E8E93;margin-top:4px}
+.slink{margin-top:10px;background:#FFF5F5;border-radius:12px;padding:12px 14px;font-size:.78rem;font-weight:800;color:#FF2442;word-break:break-all;font-family:Courier New,monospace;user-select:all;-webkit-user-select:all;cursor:text}
+.sbtn{width:100%;margin-top:14px;border:none;background:#1A1A1A;color:#FFF;font-family:inherit;font-size:.76rem;font-weight:800;border-radius:99px;padding:13px;cursor:pointer}
+</style>
 <div id="toast"></div>
 <script>
 var $=function(i){return document.getElementById(i)};
@@ -116,16 +133,32 @@ function run(){
  $('res').classList.add('on');
 }
 function doCopy(u){
+ if(!u)return;
+ // 路径1：同步 execCommand（必须在点击手势内同步执行，老 webview 最可靠）
+ try{
+  var ta=document.createElement('textarea');
+  ta.value=u;
+  ta.setAttribute('readonly','');
+  ta.style.position='fixed';ta.style.left='-9999px';ta.style.top='0';ta.style.opacity='0.01';
+  document.body.appendChild(ta);
+  ta.focus();ta.select();ta.setSelectionRange(0,u.length);
+  var okc=document.execCommand&&document.execCommand('copy');
+  document.body.removeChild(ta);
+  if(okc===true){toast('⎘ 已复制，去粘贴吧');return}
+ }catch(e){}
+ // 路径2：clipboard API（异步）
  if(navigator.clipboard&&navigator.clipboard.writeText){
-  navigator.clipboard.writeText(u).then(function(){toast('⎘ 已复制，去粘贴吧')},function(){fallbackCopy(u)});
- }else fallbackCopy(u);
+  navigator.clipboard.writeText(u).then(function(){toast('⎘ 已复制，去粘贴吧')},function(){showSheet(u)});
+  return;
+ }
+ showSheet(u);
 }
-function fallbackCopy(u){
- var ta=document.createElement('textarea');ta.value=u;ta.style.position='fixed';ta.style.opacity='0';
- document.body.appendChild(ta);ta.select();
- try{document.execCommand('copy');toast('⎘ 已复制，去粘贴吧')}catch(e){toast('长按链接手动复制')}
- document.body.removeChild(ta);
+function showSheet(u){
+ $('sheetLink').textContent=u;
+ $('sheet').classList.add('on');
+ toast('这手机复制有点倔 · 长按/点一下链接拷贝');
 }
+function closeSheet(){$('sheet').classList.remove('on')}
 function copyMain(){doCopy(links[0]||'')}
 $('ta').addEventListener('input',run);
 /* 可见时自动读剪贴板（仅当输入框为空） */
