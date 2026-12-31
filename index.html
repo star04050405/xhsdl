@@ -1,174 +1,384 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>xhsdl. 口令提链接</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="网址提取器：粘贴一段分享文字，自动找出其中的网址，一键复制或在浏览器打开。无需注册，文字只在你的浏览器里处理。">
+<title>网址提取器｜从分享文字里一键取出链接</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#f2f4fb">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon-180.png">
 <link rel="manifest" href="manifest.json">
 <style>
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;background:#F7F7F8;color:#1A1A1A;line-height:1.9;-webkit-font-smoothing:antialiased}
-.wrap{max-width:560px;margin:0 auto;padding:0 16px 60px}
-.hero{padding:40px 0 6px;text-align:center}
-.logo{margin-bottom:2px}
-.spot{font-size:.6rem;letter-spacing:.35em;color:#FF2442;font-family:Courier New,monospace;margin-top:8px}
-h1{font-size:1.9rem;font-weight:900;margin:6px 0 0;color:#1A1A1A}
-h1 b{color:#FF2442}
-.sub{font-size:.7rem;color:#8E8E93;margin-top:4px}
-.card{background:#FFF;border-radius:18px;padding:16px;margin-top:16px;box-shadow:0 2px 14px rgba(0,0,0,.05)}
-textarea{width:100%;font-family:inherit;font-size:16px;border:1.5px solid #E5E5EA;border-radius:12px;padding:12px 14px;background:#F7F7F8;color:#1A1A1A;outline:none;min-height:110px;line-height:2.0;resize:vertical}
-textarea:focus{border-color:#FF2442}
-.detect{font-size:.66rem;color:#2C7A3F;margin-top:8px;font-weight:700;min-height:1.4em;word-break:break-all}
-.detect.none{color:#8E8E93;font-weight:400}
-.result{display:none;background:#FFF;border-radius:18px;padding:16px;margin-top:14px;box-shadow:0 2px 14px rgba(0,0,0,.05)}
-.result.on{display:block}
-.rl{font-size:.6rem;color:#8E8E93;letter-spacing:.15em;font-family:Courier New,monospace}
-.link{font-size:.84rem;font-weight:800;color:#FF2442;word-break:break-all;line-height:1.9;margin-top:6px;background:#FFF5F5;border-radius:10px;padding:10px 12px;font-family:Courier New,monospace;user-select:all;-webkit-user-select:all;cursor:text}
-.btns{display:flex;gap:9px;margin-top:12px}
-.btns button,.btns a{flex:1;text-align:center;border:none;font-family:inherit;font-size:.78rem;font-weight:800;border-radius:99px;padding:13px 4px;cursor:pointer;text-decoration:none}
-.c{background:#FF2442;color:#FFF}
-.o{background:#FFF;color:#FF2442;border:1.5px solid #FF2442}
-.more{margin-top:12px}
-.more .mi{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.7rem;padding:8px 0;border-bottom:1px dashed #E5E5EA}
-.more .mi span{color:#FF2442;font-family:Courier New,monospace;word-break:break-all;flex:1}
-.more .mi button{border:none;background:#FFF5F5;color:#FF2442;font-size:.62rem;font-weight:800;border-radius:99px;padding:6px 12px;cursor:pointer;font-family:inherit;flex-shrink:0}
-.hint{font-size:.62rem;color:#8E8E93;margin-top:14px;line-height:2.1}
-#toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%) translateY(12px);background:#1A1A1A;color:#FFF;font-size:.74rem;font-weight:700;padding:9px 18px;border-radius:99px;opacity:0;transition:.3s;pointer-events:none;z-index:99}
-#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-.foot{text-align:center;padding:24px 0 0;border-top:1.5px solid #E5E5EA;margin-top:32px}
-.foot p{font-size:.56rem;color:#8E8E93;line-height:2.2}
+:root {
+  --bg: #f2f4fb;
+  --ink: #1c2250;
+  --muted: #565d8a;
+  --box: #ffffff;
+  --go: #3446c4;
+  --on: #ffffff;
+  --tint: #dfe3fb;
+  --mark: #ffd45c;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12142a;
+    --ink: #e8eaff;
+    --muted: #a9aed6;
+    --box: #1e2140;
+    --go: #8c9bff;
+    --on: #12142a;
+    --tint: #2a2e58;
+    --mark: #e0b63c;
+    color-scheme: dark;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--tint) 1.5px, transparent 1.5px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font: 16px/1.75 "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+}
+main {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 32px 18px 48px;
+}
+header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+header svg {
+  width: 180px;
+  max-width: 60%;
+  height: auto;
+}
+h1 {
+  margin: 8px 0 4px;
+  font-size: 2.1rem;
+  letter-spacing: 0.05em;
+}
+h2 {
+  margin: 0 0 12px;
+  font-size: 1.2rem;
+}
+header p {
+  margin: 0;
+  color: var(--muted);
+}
+section {
+  background: var(--box);
+  border: 2px solid var(--tint);
+  border-radius: 16px;
+  padding: 20px;
+  margin-top: 18px;
+}
+label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+textarea {
+  width: 100%;
+  min-height: 140px;
+  padding: 14px;
+  font: inherit;
+  color: inherit;
+  background: var(--bg);
+  border: 2px dashed var(--go);
+  border-radius: 12px;
+  resize: vertical;
+}
+button,
+.open {
+  display: inline-block;
+  font: inherit;
+  text-align: center;
+  text-decoration: none;
+  padding: 9px 16px;
+  border-radius: 10px;
+  border: 2px solid var(--go);
+  background: var(--go);
+  color: var(--on);
+  cursor: pointer;
+}
+.ghost,
+.open {
+  background: transparent;
+  color: var(--go);
+}
+button:focus-visible,
+.open:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--mark);
+  outline-offset: 2px;
+}
+.tools,
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+.tools > *,
+.row > * {
+  flex: 1 1 130px;
+}
+.item {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--tint);
+}
+.url {
+  word-break: break-all;
+  font-weight: 700;
+}
+.note {
+  margin: 12px 0 0;
+  color: var(--muted);
+}
+ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  counter-reset: step;
+}
+ol li {
+  counter-increment: step;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-top: 12px;
+}
+ol li::before {
+  content: counter(step);
+  flex: 0 0 30px;
+  height: 30px;
+  line-height: 30px;
+  text-align: center;
+  border-radius: 50%;
+  background: var(--mark);
+  color: #1c2250;
+  font-weight: 700;
+}
+details {
+  border-top: 1px solid var(--tint);
+  padding: 10px 0;
+}
+summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+details p {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+footer {
+  text-align: center;
+  color: var(--muted);
+  margin-top: 28px;
+  font-size: 0.9rem;
+}
+.scenes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.scene {
+  padding: 14px;
+  border-radius: 12px;
+  border-left: 6px solid var(--mark);
+  background: var(--bg);
+}
+.scene h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+}
+.scene p {
+  margin: 0;
+  color: var(--muted);
+}
+h1 {
+  text-decoration: underline wavy var(--mark) 3px;
+  text-underline-offset: 10px;
+}
+header p {
+  margin-top: 18px;
+}
 </style>
 </head>
 <body>
-<div class="wrap">
- <header class="hero">
-  <svg class="logo" viewBox="0 0 48 48" width="64" height="64" aria-hidden="true">
-  <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF2442"/><stop offset="1" stop-color="#FF6057"/></linearGradient></defs>
-  <g fill="none" stroke="url(#lg)" stroke-width="4.5">
-    <circle cx="18.5" cy="24" r="9.5"/>
-    <circle cx="29.5" cy="24" r="9.5"/>
-  </g>
-</svg>
-  <div class="spot">XHS PASSCODE → LINK</div>
-  <h1>xhsdl<b>.</b> 口令提链接</h1>
-  <div class="sub">粘贴整段口令 → 只留网址 → 复制或打开</div>
- </header>
+<main>
+  <header>
+    <svg viewBox="0 0 200 100" role="img" aria-label="两个扣在一起的链环">
+      <g fill="none" stroke-width="12">
+        <rect x="30" y="28" width="85" height="44" rx="22" stroke="var(--go)"/>
+        <rect x="85" y="28" width="85" height="44" rx="22" stroke="var(--mark)"/>
+      </g>
+      <g fill="var(--mark)">
+        <circle cx="18" cy="18" r="4"/>
+        <circle cx="185" cy="80" r="5"/>
+        <circle cx="172" cy="12" r="3"/>
+      </g>
+    </svg>
+    <h1>网址提取器</h1>
+    <p>一大段分享文字里，只要那一行链接。</p>
+  </header>
 
- <div class="card">
-  <textarea id="ta" placeholder=""></textarea>
-  <div class="detect none" id="detect">等你的口令……</div>
- </div>
+  <section>
+    <label for="t">把分享文字粘贴到这里</label>
+    <textarea id="t" placeholder="例如：标题… https://example.com/abc 复制一下这行字，然后打开看笔记。"></textarea>
+    <div class="tools">
+      <button id="demo" class="ghost" type="button">填入示例</button>
+      <button id="clear" class="ghost" type="button">清空</button>
+    </div>
+    <div id="out" aria-live="polite"></div>
+  </section>
 
- <div class="result" id="res">
-  <div class="rl">EXTRACTED LINK · 提取结果</div>
-  <div class="link" id="mainLink"></div>
-  <div class="btns">
-   <button class="c" id="copyBtn" onclick="copyMain()">⎘ 复制链接</button>
-   <a class="o" id="openBtn" target="_blank" rel="noopener">↗ 打开链接</a>
-  </div>
-  <div class="more" id="more" style="display:none">
-   <div class="rl" style="margin-top:8px">MORE LINKS · 还有别的链接</div>
-   <div id="moreList"></div>
-  </div>
-  
- </div>
+  <section>
+    <h2>三步用完</h2>
+    <ol>
+      <li><span>在手机或电脑上复制整段分享文字，不用自己挑出链接。</span></li>
+      <li><span>粘贴到上面的输入框，网址会马上显示出来。如果有多个网址，会逐个列出，重复的只显示一次。</span></li>
+      <li><span>点“复制网址”发给别人，或点“打开网址”直接在浏览器查看。</span></li>
+    </ol>
+  </section>
 
- <div class="foot">
-  <p>xhsdl. 极简口令清洗器 · 纯本地处理 · 不上传任何内容</p>
- </div>
-</div>
-<div id="sheet" onclick="if(event.target===this)closeSheet()">
- <div class="sbox">
-  <div class="st">手动复制</div>
-  <div class="sd">点击下方链接全选 → 点「拷贝」</div>
-  <div class="slink" id="sheetLink"></div>
-  <button class="sbtn" onclick="closeSheet()">好，我知道了</button>
- </div>
-</div>
-<style>
-#sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:98;display:none;align-items:flex-end;justify-content:center}
-#sheet.on{display:flex}
-.sbox{background:#FFF;border-radius:20px 20px 0 0;width:100%;max-width:560px;padding:18px 18px calc(20px + env(safe-area-inset-bottom))}
-.st{font-size:.86rem;font-weight:900}
-.sd{font-size:.66rem;color:#8E8E93;margin-top:4px}
-.slink{margin-top:10px;background:#FFF5F5;border-radius:12px;padding:12px 14px;font-size:.78rem;font-weight:800;color:#FF2442;word-break:break-all;font-family:Courier New,monospace;user-select:all;-webkit-user-select:all;cursor:text}
-.sbtn{width:100%;margin-top:14px;border:none;background:#1A1A1A;color:#FFF;font-family:inherit;font-size:.76rem;font-weight:800;border-radius:99px;padding:13px;cursor:pointer}
-</style>
-<div id="toast"></div>
+  <section>
+    <h2>什么时候用得上</h2>
+    <div class="scenes">
+      <div class="scene">
+        <h3>整理收藏</h3>
+        <p>朋友发来的分享文字常常带着标题、表情和提示语。取出网址后存进备忘录，以后找起来更清楚。</p>
+      </div>
+      <div class="scene">
+        <h3>发给同事</h3>
+        <p>工作群里只发干净的链接，对方不用在一长串文字里找，也能减少点错的情况。</p>
+      </div>
+      <div class="scene">
+        <h3>换设备查看</h3>
+        <p>在手机上收到的内容，想在电脑大屏幕上看，先取出网址，再发给自己打开即可。</p>
+      </div>
+      <div class="scene">
+        <h3>核对来源</h3>
+        <p>打开之前先看清域名，确认是不是自己认识的网站。遇到奇怪的拼写或陌生的短链接，要多留个心眼。</p>
+      </div>
+      <div class="scene">
+        <h3>批量处理</h3>
+        <p>把好几段分享文字一起粘进来，每个网址都会单独列成一张小卡片，逐个复制就行。</p>
+      </div>
+      <div class="scene">
+        <h3>写文章引用</h3>
+        <p>做笔记、写总结时需要附上出处，用提取出来的网址，版面更整齐，读者也方便访问。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>常见问题</h2>
+    <details>
+      <summary>粘贴的文字会被上传吗？</summary>
+      <p>这个页面的代码只在你的浏览器里查找网址，不会把文字发送到服务器，也不会保存。刷新页面后内容就清空了。</p>
+    </details>
+    <details>
+      <summary>为什么没有找到网址？</summary>
+      <p>提取器只识别以 http:// 或 https:// 开头的链接。请检查复制的文字是否完整，链接中间有没有多出空格或换行。</p>
+    </details>
+    <details>
+      <summary>复制按钮没有反应怎么办？</summary>
+      <p>部分浏览器或应用内置网页会限制自动复制。这时网址会被选中，长按或按 Ctrl+C（苹果电脑按 Command+C）即可手动复制。</p>
+    </details>
+    <details>
+      <summary>打开陌生链接安全吗？</summary>
+      <p>提取器只负责找出网址，不会判断网站是否可靠。来源不明的链接请先看清域名，不要随意输入密码、验证码或付款信息。</p>
+    </details>
+    <details>
+      <summary>支持哪些网站的链接？</summary>
+      <p>不限网站。只要是以 http 或 https 开头的网址，不管来自短视频、购物、新闻还是网盘分享文字，都能识别出来。短链接会原样保留，不会自动展开成长链接。</p>
+    </details>
+    <details>
+      <summary>网址后面的中文会被带进去吗？</summary>
+      <p>一般不会。遇到中文、全角标点、空格或换行时，提取器就认为网址到这里结束了。如果链接本身含有未编码的中文，可能会被截断，请对照原文检查一下。</p>
+    </details>
+    <details>
+      <summary>手机上能用吗？</summary>
+      <p>可以。页面会根据屏幕宽度自动调整排版，也会跟随系统的浅色或深色模式，晚上使用不刺眼。</p>
+    </details>
+  </section>
+
+  <footer>网址提取器，打开就能用，不需要注册。</footer>
+</main>
 <script>
-var $=function(i){return document.getElementById(i)};
-function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(function(){t.classList.remove('on')},1700)}
-var re=/https?:\/\/(?:xhslink\.com|www\.xiaohongshu\.com|xiaohongshu\.com)[^\s"'）)）】【】\u4e00-\u9fff]+/g;
-var links=[];
-function clean(u){return u.replace(/[，,。.;；)）]+$/,'')}
-function run(){
- var t=$('ta').value;
- var m=t.match(re);
- links=m?m.map(clean):[];
- // 去重
- links=links.filter(function(u,i){return links.indexOf(u)===i});
- if(!links.length){
-  $('detect').textContent=t.trim()?'没找到链接——口令里得有 xhslink.com 或 xiaohongshu.com 的网址哦':'等你的口令……';
-  $('detect').className='detect none';
-  $('res').classList.remove('on');
-  return;
- }
- $('detect').textContent='✓ 找到 '+links.length+' 条链接';
- $('detect').className='detect';
- $('mainLink').textContent=links[0];
- $('openBtn').href=links[0];
- if(links.length>1){
-  $('more').style.display='block';
-  $('moreList').innerHTML=links.slice(1).map(function(u,i){
-   return '<div class="mi"><span>'+u+'</span><button data-u="'+u+'">复制</button></div>';
-  }).join('');
-  Array.prototype.forEach.call($('moreList').querySelectorAll('button'),function(b){
-   b.onclick=function(){doCopy(b.getAttribute('data-u'))};
-  });
- }else $('more').style.display='none';
- $('res').classList.add('on');
+const input = document.getElementById("t");
+const out = document.getElementById("out");
+const pattern = /https?:\/\/[A-Za-z0-9\-._~:\/?#\[\]@!$&'()*+,;=%]+/gi;
+
+function make(tag, className, text) {
+  const node = document.createElement(tag);
+  node.className = className;
+  node.textContent = text;
+  return node;
 }
-function doCopy(u){
- if(!u)return;
- // 路径1：同步 execCommand（必须在点击手势内同步执行，老 webview 最可靠）
- try{
-  var ta=document.createElement('textarea');
-  ta.value=u;
-  ta.setAttribute('readonly','');
-  ta.style.position='fixed';ta.style.left='-9999px';ta.style.top='0';ta.style.opacity='0.01';
-  document.body.appendChild(ta);
-  ta.focus();ta.select();ta.setSelectionRange(0,u.length);
-  var okc=document.execCommand&&document.execCommand('copy');
-  document.body.removeChild(ta);
-  if(okc===true){toast('⎘ 已复制，去粘贴吧');return}
- }catch(e){}
- // 路径2：clipboard API（异步）
- if(navigator.clipboard&&navigator.clipboard.writeText){
-  navigator.clipboard.writeText(u).then(function(){toast('⎘ 已复制，去粘贴吧')},function(){showSheet(u)});
-  return;
- }
- showSheet(u);
+
+async function copyText(text, button, source) {
+  try {
+    await navigator.clipboard.writeText(text);
+    button.textContent = "已复制";
+  } catch (error) {
+    getSelection().selectAllChildren(source);
+    button.textContent = "已选中，请手动复制";
+  }
+  setTimeout(() => (button.textContent = "复制网址"), 2000);
 }
-function showSheet(u){
- $('sheetLink').textContent=u;
- $('sheet').classList.add('on');
- toast('这手机复制有点倔 · 长按/点一下链接拷贝');
+
+function render() {
+  out.replaceChildren();
+  const found = (input.value.match(pattern) || [])
+    .map((url) => url.replace(/[.,;:!?'()\[\]]+$/, ""));
+  if (!found.length) {
+    if (input.value.trim()) {
+      out.append(make("p", "note", "没找到网址，请确认文字里有 http 开头的链接。"));
+    }
+    return;
+  }
+  for (const url of new Set(found)) {
+    const box = make("div", "item", "");
+    const link = make("div", "url", url);
+    const row = make("div", "row", "");
+    const copy = make("button", "", "复制网址");
+    const open = make("a", "open", "打开网址");
+    copy.type = "button";
+    copy.onclick = () => copyText(url, copy, link);
+    open.href = url;
+    open.target = "_blank";
+    open.rel = "noopener noreferrer";
+    row.append(copy, open);
+    box.append(link, row);
+    out.append(box);
+  }
 }
-function closeSheet(){$('sheet').classList.remove('on')}
-function copyMain(){doCopy(links[0]||'')}
-$('ta').addEventListener('input',run);
-/* 可见时自动读剪贴板（仅当输入框为空） */
-document.addEventListener('visibilitychange',function(){
- if(document.visibilityState==='visible'&&!$('ta').value&&navigator.clipboard&&navigator.clipboard.readText){
-  navigator.clipboard.readText().then(function(t){
-   if(t&&/xhslink\.com|xiaohongshu\.com/.test(t)){$('ta').value=t;run();toast('📋 已自动填入剪贴板口令')}
-  }).catch(function(){});
- }
-});
+
+input.addEventListener("input", render);
+
+document.getElementById("demo").onclick = () => {
+  input.value = "✨2027就是属于你的一年！ 享受当下！ https://xhslink.com/o/2LK076sIPjC 复制一下这行字，然后打开【小红书】看笔记。";
+  render();
+};
+
+document.getElementById("clear").onclick = () => {
+  input.value = "";
+  render();
+  input.focus();
+};
 </script>
 </body>
 </html>
